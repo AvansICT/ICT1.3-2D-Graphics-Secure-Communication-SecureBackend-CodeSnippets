@@ -18,7 +18,7 @@
 #   - Region with F1 OK and SQL OK: create your resource group in that region
 #     and leave sqlLocation empty.
 #   - No region with both OK: create your resource group in a region with
-#     F1 OK and set sqlLocation to a region with SQL OK.
+#     APP OK and set sqlLocation to a region with SQL OK.
 
 az account set --subscription "Azure for Students"
 echo "Active subscription: $(az account show --query name -o tsv)"
@@ -27,7 +27,7 @@ echo
 az group create -n region-test -l westeurope -o none
 pw="Tst-$RANDOM$RANDOM-Aa1!"
 both=""
-printf "%-22s %-5s %-5s\n" "REGION" "F1" "SQL"
+printf "%-22s %-5s %-5s\n" "REGION" "APP" "SQL"
 for loc in $(az account list-locations --query "[?metadata.regionType=='Physical' && metadata.geographyGroup=='Europe'].name" -o tsv); do
   f1="FAIL"; sql="FAIL"
   if az appservice plan create -g region-test -n "f1-$loc" --sku F1 -l $loc -o none 2>/dev/null; then
@@ -43,5 +43,5 @@ for loc in $(az account list-locations --query "[?metadata.regionType=='Physical
   [ "$f1" = "OK" ] && [ "$sql" = "OK" ] && both="$both $loc"
 done
 echo
-echo "F1 and SQL both OK in:${both:- (none)}"
+echo "APP and SQL both OK in:${both:- (none)}"
 az group delete -n region-test --yes --no-wait
