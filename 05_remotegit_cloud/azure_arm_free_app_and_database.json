@@ -32,6 +32,13 @@
       "metadata": {
         "description": "Whether to deploy using free resources (Free tier for App Service and free limit for SQL Database limited to certain regions). If false, uses Shared B1 tier for the App Service and removes free Azure SQL limitations which means you can deploy in many more regions. "
       }
+    },
+    "sqlLocation": {
+      "type": "String",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional: alternative region for the SQL server and database (e.g. westeurope). Leave empty for the default resource group location. Use this when the free SQL offer is not available in the resource group region, or when you already have a free SQL database in another region."
+      }
     }
   },
   "variables": {
@@ -40,6 +47,7 @@
     "sqlDatabaseName": "[concat('db', parameters('studentNumber'))]",
     "sqlServerName": "[concat('avansict', parameters('studentNumber'))]",
     "linuxFxVersion": "DOTNETCORE|10.0",
+    "sqlLocation": "[if(empty(parameters('sqlLocation')), resourceGroup().location, parameters('sqlLocation'))]",
     "surfnetIpRangeStart": "145.48.0.0",
     "surfnetIpRangeEnd": "145.49.255.255"
   },
@@ -118,7 +126,7 @@
       "type": "Microsoft.Sql/servers",
       "apiVersion": "2021-05-01-preview",
       "name": "[variables('sqlServerName')]",
-      "location": "[resourceGroup().location]",
+      "location": "[variables('sqlLocation')]",
       "properties": {
         "administratorLogin": "[parameters('sqlAdminUsername')]",
         "administratorLoginPassword": "[parameters('sqlAdminPassword')]",
@@ -132,7 +140,7 @@
           "dependsOn": [
             "[resourceId('Microsoft.Sql/servers', variables('sqlServerName'))]"
           ],
-          "location": "[resourceGroup().location]",
+          "location": "[variables('sqlLocation')]",
           "tags": {},
           "name": "[variables('sqlDatabaseName')]",
           "properties": {
@@ -162,7 +170,7 @@
           "dependsOn": [
             "[concat('Microsoft.Sql/servers/', variables('sqlServerName'))]"
           ],
-          "location": "[resourceGroup().location]",
+          "location": "[variables('sqlLocation')]",
           "name": "AllowAllWindowsAzureIps",
           "properties": {
             "endIpAddress": "0.0.0.0",
@@ -175,7 +183,7 @@
           "dependsOn": [
             "[concat('Microsoft.Sql/servers/', variables('sqlServerName'))]"
           ],
-          "location": "[resourceGroup().location]",
+          "location": "[variables('sqlLocation')]",
           "name": "Home IP address",
           "properties": {
             "endIpAddress": "[parameters('homeIpAddress')]",
@@ -188,7 +196,7 @@
           "dependsOn": [
             "[concat('Microsoft.Sql/servers/', variables('sqlServerName'))]"
           ],
-          "location": "[resourceGroup().location]",
+          "location": "[variables('sqlLocation')]",
           "name": "Avans outbound IP addresses (Surfnet)",
           "properties": {
             "startIpAddress": "[variables('surfnetIpRangeStart')]",
